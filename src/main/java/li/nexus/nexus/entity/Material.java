@@ -33,6 +33,4 @@ public class Material {
     private Integer quantidade;
     @Positive
     private BigDecimal valor;
-    @Size(max = 500)
-    private String descricao;
 }

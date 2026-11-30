@@ -15,5 +15,4 @@ public class MaterialGetDTO {
     private String nome;
     private Integer quantidade;
     private BigDecimal valor;
-    private String descricao;
 }

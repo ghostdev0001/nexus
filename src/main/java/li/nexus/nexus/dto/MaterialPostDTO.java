@@ -23,6 +23,4 @@ public class MaterialPostDTO {
     @NotNull(message = "O valor do material não pode ser vazio.")
     @Positive(message = "O valor do material deve ser maior que zero.")
     private BigDecimal valor;
-    @NotBlank(message = "A descrição do material não pode ser vazio")
-    private String descricao;
 }
