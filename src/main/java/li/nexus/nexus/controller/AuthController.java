@@ -35,6 +35,11 @@ public class AuthController {
                 "token", csrfToken.getToken());
     }
 
+    @GetMapping("/me")
+    public LoginResponse usuarioAtual(Authentication authentication) {
+        return authService.usuarioAtual(authentication);
+    }
+
     @PostMapping("/login")
     public LoginResponse login(
             @Valid @RequestBody LoginRequest body,

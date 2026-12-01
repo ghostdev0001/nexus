@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import li.nexus.nexus.dto.LoginRequest;
 import li.nexus.nexus.dto.LoginResponse;
+import li.nexus.nexus.entity.Gerente;
+import li.nexus.nexus.repository.GerenteRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,6 +23,7 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final GerenteRepository gerenteRepository;
 
     public LoginResponse login(
             LoginRequest loginRequest,
@@ -41,11 +44,21 @@ public class AuthService {
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
 
+        return usuarioAtual(authentication);
+    }
+
+    public LoginResponse usuarioAtual(Authentication authentication) {
         String role = authentication.getAuthorities().stream()
                 .findFirst()
                 .map(authority -> authority.getAuthority().replaceFirst("^ROLE_", ""))
                 .orElseThrow();
 
-        return new LoginResponse(authentication.getName(), role);
+        String email = authentication.getName();
+
+        String nome = gerenteRepository.findByEmailIgnoreCase(email)
+                .map(Gerente::getNome)
+                .orElse(role.equals("VENDEDOR") ? "Vendedor" : email);
+
+        return new LoginResponse(nome, email, role);
     }
 }
