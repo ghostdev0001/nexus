@@ -33,7 +33,7 @@ public class Gerente {
     private String nome;
     @Email
     private String email;
-    @Pattern(regexp = "\\d{11}")
+    @Pattern(regexp = "\\d{13}")
     private String telefone;
     @Pattern(regexp = "\\d{11}")
     private String cpf;
