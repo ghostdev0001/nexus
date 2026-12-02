@@ -19,7 +19,7 @@ public class MaterialPostDTO {
     private String nome;
     @NotNull(message = "A quantidade do material não pode ser nula.")
     @Positive(message = "A quantidade do material deve ser maior que zero.")
-    private Integer quantidade;
+    private Integer estoque;
     @NotNull(message = "O valor do material não pode ser vazio.")
     @Positive(message = "O valor do material deve ser maior que zero.")
     private BigDecimal valor;

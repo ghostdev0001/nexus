@@ -13,6 +13,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class MaterialGetDTO {
     private String nome;
-    private Integer quantidade;
+    private Integer estoque;
     private BigDecimal valor;
 }
