@@ -54,9 +54,13 @@ public class GlobalExceptionHandler {
         return criarErrorResponse(HttpStatus.CONFLICT, exception);
     }
 
-    @ExceptionHandler(DescontoSolicitacaoInvalidoException.class)
+    @ExceptionHandler({
+            CPFInvalidoException.class,
+            CNPJInvalidoException.class,
+            DescontoSolicitacaoInvalidoException.class
+    })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleRequisicaoRuim(RuntimeException exception) {
+    public ErrorResponse handleDadosInvalidos(RuntimeException exception) {
         return criarErrorResponse(HttpStatus.BAD_REQUEST, exception);
     }
 
