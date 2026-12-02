@@ -1,5 +1,6 @@
 package li.nexus.nexus.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import org.hibernate.annotations.SoftDelete;
@@ -11,8 +12,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Positive;
 import li.nexus.nexus.enums.EstadoPedido;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -38,4 +41,6 @@ public class Pedido {
     private Cliente cliente;
     @OneToOne
     private Pagamento pagamento;
+    @Positive
+    private BigDecimal total;
 }

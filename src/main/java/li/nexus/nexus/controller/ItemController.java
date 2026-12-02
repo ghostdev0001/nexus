@@ -25,10 +25,10 @@ public class ItemController {
 
     private final ItemService itemService;
 
-    @PostMapping
-    public ItemGetDTO postItem(@RequestBody @Valid ItemPostDTO dto) {
-        return itemService.saveItem(dto);
-    }
+    // @PostMapping
+    // public ItemGetDTO postItem(@RequestBody @Valid ItemPostDTO dto) {
+    // return itemService.saveItem(dto);
+    // }
 
     @GetMapping("/{id}")
     public ItemGetDTO getItem(@PathVariable Long id) {
