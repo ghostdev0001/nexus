@@ -24,6 +24,7 @@ import li.nexus.nexus.enums.EstadoPagamento;
 import li.nexus.nexus.exception.MaterialNaoEncontradoException;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
 import li.nexus.nexus.exception.NomeNaoEncontradoException;
+import li.nexus.nexus.exception.PagamentoPagoException;
 import li.nexus.nexus.exception.PagamentoNaoEncontradoException;
 import li.nexus.nexus.exception.PedidoNaoEncontradoException;
 import li.nexus.nexus.mapper.PedidoMapper;
@@ -155,7 +156,12 @@ public class PedidoService {
             Pagamento pagamento = pagamentoRepository.findById(dto.getPagamentoId())
                     .orElseThrow(() -> new PagamentoNaoEncontradoException(
                             "Pagamento nao encontrado com o ID: " + dto.getPagamentoId()));
+                        
+            if (pagamento.getEstadoPagamento() == EstadoPagamento.PAGO) {
+                throw new PagamentoPagoException("Pagamento já foi pago.");
+            }
             pedido.setPagamento(pagamento);
+
         }
 
         return pedidoMapper.toGetDTO(pedidoRepository.save(pedido));
