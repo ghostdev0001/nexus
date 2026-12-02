@@ -1,6 +1,7 @@
 package li.nexus.nexus.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import li.nexus.nexus.entity.Item;
 import li.nexus.nexus.entity.Material;
 import li.nexus.nexus.entity.Pagamento;
 import li.nexus.nexus.entity.Pedido;
+import li.nexus.nexus.enums.CategoriaCliente;
 import li.nexus.nexus.exception.MaterialNaoEncontradoException;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
 import li.nexus.nexus.exception.NomeNaoEncontradoException;
@@ -78,6 +80,11 @@ public class PedidoService {
                     .multiply(BigDecimal.valueOf(itemDto.getQuantidade()));
 
             total = total.add(subtotal);
+        }
+
+        if (cliente.getCategoria() == CategoriaCliente.VIP) {
+            total = total.multiply(BigDecimal.valueOf(100 - 5))
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         }
 
         Pedido pedido = pedidoMapper.toEntity(dto);
