@@ -46,14 +46,27 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             CNPJJaCadastradoException.class,
-            CPFJaCadastradoException.class
+            CPFJaCadastradoException.class,
+            PedidoValorExcedeLimiteCreditoException.class
     })
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleConflito(RuntimeException exception) {
         return criarErrorResponse(HttpStatus.CONFLICT, exception);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ExceptionHandler({
+            CPFInvalidoException.class,
+            CNPJInvalidoException.class,
+            DescontoSolicitacaoInvalidoException.class
+    })
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleDadosInvalidos(RuntimeException exception) {
+        return criarErrorResponse(HttpStatus.BAD_REQUEST, exception);
+    }
+
+    @ExceptionHandler({
+            MethodArgumentNotValidException.class,
+    })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ValidationErrorResponse handleValidationException(
             MethodArgumentNotValidException exception) {

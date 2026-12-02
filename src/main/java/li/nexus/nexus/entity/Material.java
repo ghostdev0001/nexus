@@ -30,7 +30,7 @@ public class Material {
     @Size(min = 3, max = 100)
     private String nome;
     @Positive
-    private Integer quantidade;
+    private Integer estoque;
     @Positive
     private BigDecimal valor;
 }

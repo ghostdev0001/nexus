@@ -1,9 +1,12 @@
 package li.nexus.nexus.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import li.nexus.nexus.enums.EstadoPedido;
 import lombok.AllArgsConstructor;
@@ -28,5 +31,9 @@ public class PedidoPostDTO {
 
     @NotNull(message = "O pagamento do pedido não pode ser vazio.")
     private Long pagamentoId;
+
+    @NotEmpty(message = "A lista de itens selecionados não pode ser vazia.")
+    @Valid
+    private List<ItemPostDTO> itens;
 
 }

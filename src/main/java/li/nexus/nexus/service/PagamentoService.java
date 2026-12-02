@@ -7,11 +7,14 @@ import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import li.nexus.nexus.dto.PagamentoGetDTO;
 import li.nexus.nexus.dto.PagamentoPostDTO;
+import li.nexus.nexus.entity.Cliente;
 import li.nexus.nexus.entity.Pagamento;
+import li.nexus.nexus.enums.EstadoPagamento;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
 import li.nexus.nexus.exception.PagamentoNaoEncontradoException;
 import li.nexus.nexus.mapper.PagamentoMapper;
 import li.nexus.nexus.repository.PagamentoRepository;
+import li.nexus.nexus.repository.PedidoRepository;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -19,6 +22,8 @@ import lombok.AllArgsConstructor;
 public class PagamentoService {
 
     private final PagamentoRepository pagamentoRepository;
+    private final PedidoRepository pedidoRepository;
+    private final ClienteService clienteService;
     private final PagamentoMapper pagamentoMapper;
 
     @Transactional
@@ -51,8 +56,26 @@ public class PagamentoService {
         }
 
         Pagamento pagamento = pagamentoRepository.findById(id).get();
+        EstadoPagamento estadoAnterior = pagamento.getEstadoPagamento();
+
         pagamentoMapper.updateEntity(pagamento, dto);
-        return pagamentoMapper.toGetDTO(pagamentoRepository.save(pagamento));
+        Pagamento pagamentoSalvo = pagamentoRepository.save(pagamento);
+
+        if (estadoAnterior != pagamentoSalvo.getEstadoPagamento()) {
+            pedidoRepository.findByPagamentoId(id).ifPresent(pedido -> {
+                Cliente cliente = pedido.getCliente();
+
+                if (estadoAnterior != EstadoPagamento.PAGO
+                        && pagamentoSalvo.getEstadoPagamento() == EstadoPagamento.PAGO) {
+                    clienteService.devolverLimite(cliente, pedido.getTotal());
+                } else if (estadoAnterior == EstadoPagamento.PAGO
+                        && pagamentoSalvo.getEstadoPagamento() != EstadoPagamento.PAGO) {
+                    clienteService.reservarLimite(cliente, pedido.getTotal());
+                }
+            });
+        }
+
+        return pagamentoMapper.toGetDTO(pagamentoSalvo);
     }
 
     @Transactional

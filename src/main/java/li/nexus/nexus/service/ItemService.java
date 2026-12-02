@@ -27,21 +27,23 @@ public class ItemService {
     private final MaterialRepository materialRepository;
     private final ItemMapper itemMapper;
 
-    @Transactional
-    public ItemGetDTO saveItem(ItemPostDTO dto) {
-        if (!pedidoRepository.existsById(dto.getPedidoId())) {
-            throw new PedidoNaoEncontradoException("Pedido não encontrado com o ID: " + dto.getPedidoId());
-        }
+    // @Transactional
+    // public ItemGetDTO saveItem(ItemPostDTO dto) {
+    // if (!pedidoRepository.existsById(dto.getPedidoId())) {
+    // throw new PedidoNaoEncontradoException("Pedido não encontrado com o ID: " +
+    // dto.getPedidoId());
+    // }
 
-        if (!materialRepository.existsByNome(dto.getNomeMaterial())) {
-            throw new MaterialNaoEncontradoException("Material não encontrado com o nome: " + dto.getNomeMaterial());
-        }
+    // if (!materialRepository.existsByNome(dto.getNomeMaterial())) {
+    // throw new MaterialNaoEncontradoException("Material não encontrado com o nome:
+    // " + dto.getNomeMaterial());
+    // }
 
-        Item item = itemMapper.toEntity(dto);
-        item.setPedido(pedidoRepository.findById(dto.getPedidoId()).get());
-        item.setMaterial(materialRepository.findByNome(dto.getNomeMaterial()));
-        return itemMapper.toGetDTO(itemRepository.save(item));
-    }
+    // Item item = itemMapper.toEntity(dto);
+    // item.setPedido(pedidoRepository.findById(dto.getPedidoId()).get());
+    // item.setMaterial(materialRepository.findByNome(dto.getNomeMaterial()));
+    // return itemMapper.toGetDTO(itemRepository.save(item));
+    // }
 
     @Transactional
     public List<ItemGetDTO> getItens() {
