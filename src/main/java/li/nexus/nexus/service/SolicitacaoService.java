@@ -7,7 +7,12 @@ import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import li.nexus.nexus.dto.SolicitacaoGetDTO;
 import li.nexus.nexus.dto.SolicitacaoPostDTO;
+import li.nexus.nexus.entity.Cliente;
+import li.nexus.nexus.entity.Pedido;
 import li.nexus.nexus.entity.Solicitacao;
+import li.nexus.nexus.enums.CategoriaCliente;
+import li.nexus.nexus.enums.EstadoSolicitacao;
+import li.nexus.nexus.exception.DescontoSolicitacaoInvalidoException;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
 import li.nexus.nexus.exception.NomeNaoEncontradoException;
 import li.nexus.nexus.exception.PedidoNaoEncontradoException;
@@ -44,9 +49,16 @@ public class SolicitacaoService {
         }
 
         Solicitacao solicitacao = solicitacaoMapper.toEntity(dto);
-        solicitacao.setCliente(clienteRepository.findByNome(dto.getClienteNome()));
+        Pedido pedido = pedidoRepository.findById(dto.getPedidoId())
+                .orElseThrow(() -> new PedidoNaoEncontradoException(
+                        "Pedido não encontrado com o ID: " + dto.getPedidoId()));
+
+        Cliente cliente = pedido.getCliente();
+        validarDesconto(cliente, dto.getDesconto());
+
+        solicitacao.setCliente(cliente);
         solicitacao.setGerente(gerenteRepository.findByNome(dto.getGerenteNome()));
-        solicitacao.setPedido(pedidoRepository.findById(dto.getPedidoId()).get());
+        solicitacao.setPedido(pedido);
         return solicitacaoMapper.toGetDTO(solicitacaoRepository.save(solicitacao));
     }
 
@@ -99,6 +111,15 @@ public class SolicitacaoService {
                             "Pedido nao encontrado com o ID: " + dto.getPedidoId())));
         }
 
+        Integer descontoFinal = dto.getDesconto() != null
+                ? dto.getDesconto()
+                : solicitacao.getDesconto();
+
+        if (dto.getDesconto() != null
+                || dto.getEstadoSolicitacao() == EstadoSolicitacao.APROVADA) {
+            validarDesconto(solicitacao.getPedido().getCliente(), descontoFinal);
+        }
+
         return solicitacaoMapper.toGetDTO(solicitacaoRepository.save(solicitacao));
     }
 
@@ -109,6 +130,15 @@ public class SolicitacaoService {
         }
 
         solicitacaoRepository.delete(solicitacaoRepository.findById(id).get());
+    }
+
+    private void validarDesconto(Cliente cliente, int desconto) {
+        int limite = cliente.getCategoria() == CategoriaCliente.VIP ? 15 : 10;
+
+        if (desconto > limite) {
+            throw new DescontoSolicitacaoInvalidoException(
+                    "O desconto máximo permitido para esta categoria é " + limite + "%.");
+        }
     }
 
 }
