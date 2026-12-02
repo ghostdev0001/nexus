@@ -20,6 +20,7 @@ import li.nexus.nexus.entity.Material;
 import li.nexus.nexus.entity.Pagamento;
 import li.nexus.nexus.entity.Pedido;
 import li.nexus.nexus.enums.CategoriaCliente;
+import li.nexus.nexus.enums.EstadoPagamento;
 import li.nexus.nexus.exception.MaterialNaoEncontradoException;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
 import li.nexus.nexus.exception.NomeNaoEncontradoException;
@@ -42,6 +43,7 @@ public class PedidoService {
     private final PagamentoRepository pagamentoRepository;
     private final ItemRepository itemRepository;
     private final MaterialRepository materialRepository;
+    private final ClienteService clienteService;
     private final PedidoMapper pedidoMapper;
 
     @Transactional
@@ -92,6 +94,10 @@ public class PedidoService {
         pedido.setPagamento(pagamento);
         pedido.setDataEmissao(LocalDate.now());
         pedido.setTotal(total);
+
+        if (pagamento.getEstadoPagamento() != EstadoPagamento.PAGO) {
+            clienteService.reservarLimite(cliente, pedido.getTotal());
+        }
 
         Pedido pedidoSalvo = pedidoRepository.save(pedido);
 

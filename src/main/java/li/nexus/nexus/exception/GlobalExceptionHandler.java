@@ -46,7 +46,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             CNPJJaCadastradoException.class,
-            CPFJaCadastradoException.class
+            CPFJaCadastradoException.class,
+            PedidoValorExcedeLimiteCreditoException.class
     })
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleConflito(RuntimeException exception) {

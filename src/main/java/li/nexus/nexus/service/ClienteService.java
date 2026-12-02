@@ -1,5 +1,6 @@
 package li.nexus.nexus.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import li.nexus.nexus.entity.Cliente;
 import li.nexus.nexus.exception.CNPJJaCadastradoException;
 import li.nexus.nexus.exception.CNPJNaoEncontradoException;
 import li.nexus.nexus.exception.NenhumDadoEncontradoException;
+import li.nexus.nexus.exception.PedidoValorExcedeLimiteCreditoException;
 import li.nexus.nexus.mapper.ClienteMapper;
 import li.nexus.nexus.repository.ClienteRepository;
 import lombok.AllArgsConstructor;
@@ -69,4 +71,22 @@ public class ClienteService {
         clienteRepository.delete(clienteRepository.findByCnpj(cnpj));
     }
 
+    public void reservarLimite(Cliente cliente, BigDecimal valor) {
+        BigDecimal limiteAtual = BigDecimal.valueOf(cliente.getLimite());
+
+        if (limiteAtual.compareTo(valor) < 0) {
+            throw new PedidoValorExcedeLimiteCreditoException(
+                    "O valor do pedido excede o limite disponível do cliente.");
+        }
+
+        cliente.setLimite(limiteAtual.subtract(valor).doubleValue());
+        clienteRepository.save(cliente);
+    }
+
+    public void devolverLimite(Cliente cliente, BigDecimal valor) {
+        BigDecimal limiteAtual = BigDecimal.valueOf(cliente.getLimite());
+
+        cliente.setLimite(limiteAtual.add(valor).doubleValue());
+        clienteRepository.save(cliente);
+    }
 }
