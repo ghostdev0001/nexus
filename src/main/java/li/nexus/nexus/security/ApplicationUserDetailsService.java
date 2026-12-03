@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import li.nexus.nexus.configuration.AdminCredentialsProperties;
 import li.nexus.nexus.configuration.VendedorCredentialsProperties;
 import li.nexus.nexus.enums.UserRole;
 import li.nexus.nexus.repository.GerenteRepository;
@@ -18,11 +19,23 @@ import lombok.RequiredArgsConstructor;
 public class ApplicationUserDetailsService implements UserDetailsService {
 
     private final GerenteRepository gerenteRepository;
+    private final AdminCredentialsProperties adminCredentials;
     private final VendedorCredentialsProperties vendedorCredentials;
 
     @Override
     public UserDetails loadUserByUsername(String email) {
         String emailNormalizado = email.trim().toLowerCase(Locale.ROOT);
+
+        if (adminCredentials.email() != null
+                && !adminCredentials.email().isBlank()
+                && adminCredentials.senhaHash() != null
+                && !adminCredentials.senhaHash().isBlank()
+                && adminCredentials.email().trim().equalsIgnoreCase(emailNormalizado)) {
+            return User.withUsername(emailNormalizado)
+                    .password(adminCredentials.senhaHash())
+                    .roles(UserRole.ADMIN.name())
+                    .build();
+        }
 
         if (vendedorCredentials.email() != null
                 && !vendedorCredentials.email().isBlank()

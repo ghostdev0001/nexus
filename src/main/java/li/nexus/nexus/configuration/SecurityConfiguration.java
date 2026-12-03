@@ -16,78 +16,73 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration
-@EnableConfigurationProperties(VendedorCredentialsProperties.class)
+@EnableConfigurationProperties({
+        VendedorCredentialsProperties.class,
+        AdminCredentialsProperties.class
+})
 public class SecurityConfiguration {
 
-        @Bean
-        SecurityFilterChain securityFilterChain(
-                        HttpSecurity http,
-                        SecurityContextRepository securityContextRepository) throws Exception {
-                http
-                                .cors(cors -> {
-                                })
-                                .csrf(csrf -> {
-                                })
-                                .securityContext(context -> context
-                                                .securityContextRepository(securityContextRepository))
-                                .sessionManagement(session -> session
-                                                .sessionCreationPolicy(
-                                                                SessionCreationPolicy.IF_REQUIRED))
-                                .formLogin(AbstractHttpConfigurer::disable)
-                                .httpBasic(AbstractHttpConfigurer::disable)
-                                .logout(AbstractHttpConfigurer::disable)
-                                .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                                .requestMatchers("/auth/me").authenticated()
-                                                .requestMatchers(
-                                                                "/auth/login",
-                                                                "/auth/csrf",
-                                                                "/swagger-ui/**",
-                                                                "/swagger-ui.html",
-                                                                "/api-docs/**")
-                                                .permitAll()
-                                                .requestMatchers(HttpMethod.POST, "/gerentes", "/gerentes/**")
-                                                .permitAll()
-                                                .requestMatchers("/auth/logout")
-                                                .authenticated()
-                                                .requestMatchers("/solicitacoes/**")
-                                                .hasRole("GERENTE")
-                                                .requestMatchers(HttpMethod.DELETE,
-                                                                "/clientes/**",
-                                                                "/materiais/**",
-                                                                "/pedidos/**",
-                                                                "/pagamentos/**",
-                                                                "/itens/**")
-                                                .hasRole("GERENTE")
-                                                .requestMatchers(HttpMethod.GET, "/materiais/**")
-                                                .hasAnyRole("GERENTE", "VENDEDOR")
-                                                .requestMatchers(
-                                                                "/clientes/**",
-                                                                "/pedidos/**",
-                                                                "/pagamentos/**",
-                                                                "/itens/**")
-                                                .hasAnyRole("GERENTE", "VENDEDOR")
-                                                .requestMatchers("/materiais/**")
-                                                .hasRole("GERENTE")
-                                                .anyRequest()
-                                                .hasRole("GERENTE"));
+    @Bean
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            SecurityContextRepository securityContextRepository) throws Exception {
+        http
+                .cors(cors -> {
+                })
+                .csrf(csrf -> {
+                })
+                .securityContext(context -> context
+                        .securityContextRepository(securityContextRepository))
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(
+                                "/auth/login",
+                                "/auth/csrf",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/api-docs/**")
+                        .permitAll()
+                        .requestMatchers("/auth/me", "/auth/logout")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/solicitacoes/*/aprovar")
+                        .hasAnyRole("GERENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/gerentes", "/gerentes/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/gerentes", "/gerentes/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/materiais", "/materiais/**")
+                        .hasAnyRole("GERENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/materiais", "/materiais/**")
+                        .hasAnyRole("GERENTE", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/gerentes", "/gerentes/**",
+                                "/materiais", "/materiais/**")
+                        .hasAnyRole("GERENTE", "VENDEDOR", "ADMIN")
+                        .anyRequest()
+                        .authenticated());
 
-                return http.build();
-        }
+        return http.build();
+    }
 
-        @Bean
-        AuthenticationManager authenticationManager(
-                        AuthenticationConfiguration configuration) throws Exception {
-                return configuration.getAuthenticationManager();
-        }
+    @Bean
+    AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
 
-        @Bean
-        PasswordEncoder passwordEncoder() {
-                return new BCryptPasswordEncoder();
-        }
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-        @Bean
-        SecurityContextRepository securityContextRepository() {
-                return new HttpSessionSecurityContextRepository();
-        }
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
 }

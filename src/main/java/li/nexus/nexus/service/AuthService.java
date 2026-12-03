@@ -57,7 +57,11 @@ public class AuthService {
 
         String nome = gerenteRepository.findByEmailIgnoreCase(email)
                 .map(Gerente::getNome)
-                .orElse(role.equals("VENDEDOR") ? "Vendedor" : email);
+                .orElseGet(() -> switch (role) {
+                    case "ADMIN" -> "Admin";
+                    case "VENDEDOR" -> "Vendedor";
+                    default -> email;
+                });
 
         return new LoginResponse(nome, email, role);
     }

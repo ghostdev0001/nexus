@@ -1,5 +1,6 @@
 package li.nexus.nexus.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -119,6 +120,20 @@ public class SolicitacaoService {
                 || dto.getEstadoSolicitacao() == EstadoSolicitacao.APROVADA) {
             validarDesconto(solicitacao.getPedido().getCliente(), descontoFinal);
         }
+
+        return solicitacaoMapper.toGetDTO(solicitacaoRepository.save(solicitacao));
+    }
+
+    @Transactional
+    public SolicitacaoGetDTO aprovarSolicitacao(Long id, LocalDateTime dataDecisao) {
+        Solicitacao solicitacao = solicitacaoRepository.findById(id)
+                .orElseThrow(() -> new SolicitacaoNaoEncontradaException(
+                        "Solicitacao não encontrada com o ID: " + id));
+
+        validarDesconto(solicitacao.getPedido().getCliente(), solicitacao.getDesconto());
+        solicitacao.setEstadoSolicitacao(EstadoSolicitacao.APROVADA);
+        solicitacao.setDataDecisao(
+                dataDecisao != null ? dataDecisao : LocalDateTime.now());
 
         return solicitacaoMapper.toGetDTO(solicitacaoRepository.save(solicitacao));
     }
