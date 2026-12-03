@@ -1,10 +1,13 @@
 package li.nexus.nexus.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import li.nexus.nexus.dto.SolicitacaoGetDTO;
 import li.nexus.nexus.dto.SolicitacaoPostDTO;
+import li.nexus.nexus.enums.EstadoSolicitacao;
 import li.nexus.nexus.service.SolicitacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,8 +44,21 @@ public class SolicitacaoController {
     }
 
     @PatchMapping("/{id}")
-    public SolicitacaoGetDTO patchSolicitacao(@PathVariable Long id, @RequestBody SolicitacaoPostDTO dto) {
-        return solicitacaoService.patchSolicitacao(id, dto);
+    public ResponseEntity<SolicitacaoGetDTO> patchSolicitacao(
+            @PathVariable Long id,
+            @RequestBody SolicitacaoPostDTO dto) {
+        if (dto.getEstadoSolicitacao() == EstadoSolicitacao.APROVADA) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        return ResponseEntity.ok(solicitacaoService.patchSolicitacao(id, dto));
+    }
+
+    @PatchMapping("/{id}/aprovar")
+    public SolicitacaoGetDTO aprovarSolicitacao(
+            @PathVariable Long id,
+            @RequestBody SolicitacaoPostDTO dto) {
+        return solicitacaoService.aprovarSolicitacao(id, dto.getDataDecisao());
     }
 
     @DeleteMapping("/{id}")
